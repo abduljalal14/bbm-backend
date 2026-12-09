@@ -1,56 +1,48 @@
-# BBM Backend (NestJS + TypeORM + PostgreSQL + Redis + Socket.IO)
+# BBM Backend (NestJS + TypeORM + MySQL + HTTP Sync)
 
-Clean Modular Monolith backend for **`bbm-client`** (React Native).
+Clean Modular Monolith backend for **`bbm-client`** (React Native), optimized for **Hostinger Unlimited Web Hosting (Node.js 22/24 Web App)** — zero VPS, zero inbound WebSocket, and uses built-in **MySQL**.
 
 ## Architecture Overview
-- **Framework**: NestJS v12 (TypeScript ESM)
-- **Database**: PostgreSQL 16 + **TypeORM** (`src/database/entities/`)
-- **Realtime**: Socket.IO Gateway (`/bbm`) with room isolation (`user:<id>`, `conversation:<id>`)
-- **Cache / Presence / Rate-Limit**: Redis 7 (`ioredis`) with graceful in-memory fallback
+- **Framework**: NestJS v12 (TypeScript ESM, Node.js `>= 22.22.3`)
+- **Database**: **MySQL** (`mysql2` + TypeORM, `utf8mb4` for full emoji support)
+- **Near-Realtime Sync**: `GET /api/v1/sync/poll` (Adaptive HTTP Sync for new messages, **PING!!!**, **D/R** receipts, retracted messages, and MySQL-backed online presence — works over plain HTTPS on Hostinger)
+- **Rate-Limit**: Built-in in-memory `PING!!!` rate-limiting (optional external Redis via `REDIS_ENABLED=true`)
 - **API Docs**: Swagger / OpenAPI at `/api/docs`
-- **Security**: JWT Access & Refresh Tokens, `bcryptjs`, global `ValidationPipe`, `ThrottlerGuard`, and per-conversation `PING!!!` rate limiting
 
-## Folder Structure
-```text
-src/
-├── common/             # Decorators, exception filter, response interceptor, BBM PIN generator
-├── config/             # Fail-fast environment validation
-├── database/           # TypeORM entities (16 tables), DatabaseModule, CLI DataSource
-├── infrastructure/     # RedisService (presence, typing, PING rate-limit)
-└── modules/
-    ├── auth/           # Register (auto 8-char BBM PIN), Login, Refresh, JWT Guard
-    ├── users/          # Profile, status, listeningTo, avatarIndex, lookup by PIN
-    ├── contacts/       # Contacts list with online presence, block/unblock, remove
-    ├── invites/        # Send by BBM PIN, Accept (mutual contacts), Decline/Cancel
-    ├── conversations/  # Direct, Private, and Group conversations
-    ├── messages/       # History pagination, Text/Timed/Broadcast, PING!!!, Retract, D/R receipts
-    ├── groups/         # BBM Groups & Lobby (shared Lists & Events)
-    ├── feeds/          # Status timeline & Likes
-    ├── channels/       # BBM Channels (C00XXXXXX PIN), subscribe, posts & likes
-    ├── realtime/       # Socket.IO /bbm gateway (presence, typing, realtime messaging)
-    └── health/         # GET /api/v1/health (API, PostgreSQL, Redis)
+## Deploy ke Hostinger Unlimited Web Hosting (Node.js Web App)
+1. Buat database **MySQL** di **hPanel → Databases → Management** dan catat host, nama DB, username, serta password.
+2. Di **hPanel → Websites → Node.js Web App**:
+   - **Node.js version**: `22` (≥ 22.22.3) atau `24` (≥ 24.15)
+   - **Build command**: `npm run build`
+   - **Entry file**: `dist/main.js`
+3. Set Environment Variables di hPanel:
+   ```env
+   NODE_ENV=production
+   CORS_ORIGIN=*
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_USERNAME=<mysql_user_hpanel>
+   DB_PASSWORD=<mysql_pass_hpanel>
+   DB_DATABASE=<mysql_db_hpanel>
+   DB_SSL=false
+   DB_SYNCHRONIZE=true
+   REDIS_ENABLED=false
+   JWT_SECRET=<random-long-secret>
+   JWT_REFRESH_SECRET=<random-long-refresh-secret>
+   ```
+4. Verifikasi setelah deploy:
+   - Health check: `https://domain-anda.com/api/v1/health` → `"database": "up"`
+   - Swagger UI: `https://domain-anda.com/api/docs`
+   - Di `bbm-client` (layar Login → *Ubah NestJS Server URL*), isi `https://domain-anda.com/api/v1`.
+
+## Local Development
+```powershell
+copy .env.example .env
+docker compose up -d   # starts MySQL 8.4 on port 3306 (or use your local MySQL)
+npm run start:dev
 ```
 
-## Quick Start (Local Development)
-
-1. Copy environment variables:
-   ```powershell
-   copy .env.example .env
-   ```
-2. Start PostgreSQL 16 & Redis 7 via Docker Compose:
-   ```powershell
-   docker compose up -d
-   ```
-3. Run the development server:
-   ```powershell
-   npm run start:dev
-   ```
-4. Open Swagger UI:
-   - **REST API**: `http://localhost:3000/api/v1`
-   - **Swagger Docs**: `http://localhost:3000/api/docs`
-   - **WebSocket**: `ws://localhost:3000/bbm` (pass `{ auth: { token: "<JWT>" } }`)
-
 ## Scripts
-- `npm run build` — Compile production build (`dist/`)
+- `npm run build` — Compile production build (`dist/main.js`)
+- `npm run start:prod` — Run `node dist/main.js`
 - `npm test` — Run Vitest unit tests
-- `npm run lint` — Run oxlint
