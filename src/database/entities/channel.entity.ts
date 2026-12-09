@@ -31,7 +31,7 @@ export class Channel {
   @Column({ name: 'avatar_color', type: 'varchar', length: 16, default: '#0092cc' })
   avatarColor: string;
 
-  @Column({ name: 'owner_id', type: 'uuid' })
+  @Column({ name: 'owner_id', type: 'char', length: 36 })
   ownerId: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
@@ -44,7 +44,7 @@ export class Channel {
   @OneToMany(() => ChannelPost, (p) => p.channel, { cascade: true })
   posts: ChannelPost[];
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
 
@@ -54,10 +54,10 @@ export class ChannelSubscription {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'channel_id', type: 'uuid' })
+  @Column({ name: 'channel_id', type: 'char', length: 36 })
   channelId: string;
 
-  @Column({ name: 'user_id', type: 'uuid' })
+  @Column({ name: 'user_id', type: 'char', length: 36 })
   userId: string;
 
   @ManyToOne(() => Channel, (c) => c.subscriptions, { onDelete: 'CASCADE' })
@@ -68,7 +68,7 @@ export class ChannelSubscription {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
 
@@ -77,7 +77,7 @@ export class ChannelPost {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'channel_id', type: 'uuid' })
+  @Column({ name: 'channel_id', type: 'char', length: 36 })
   channelId: string;
 
   @ManyToOne(() => Channel, (c) => c.posts, { onDelete: 'CASCADE' })
@@ -93,7 +93,7 @@ export class ChannelPost {
   @OneToMany(() => ChannelPostLike, (l) => l.post, { cascade: true })
   likes: ChannelPostLike[];
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
 
@@ -103,10 +103,10 @@ export class ChannelPostLike {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'post_id', type: 'uuid' })
+  @Column({ name: 'post_id', type: 'char', length: 36 })
   postId: string;
 
-  @Column({ name: 'user_id', type: 'uuid' })
+  @Column({ name: 'user_id', type: 'char', length: 36 })
   userId: string;
 
   @ManyToOne(() => ChannelPost, (p) => p.likes, { onDelete: 'CASCADE' })
@@ -117,6 +117,6 @@ export class ChannelPostLike {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }

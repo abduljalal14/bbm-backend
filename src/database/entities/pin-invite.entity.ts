@@ -23,10 +23,10 @@ export class PinInvite {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'sender_id', type: 'uuid' })
+  @Column({ name: 'sender_id', type: 'char', length: 36 })
   senderId: string;
 
-  @Column({ name: 'receiver_id', type: 'uuid' })
+  @Column({ name: 'receiver_id', type: 'char', length: 36 })
   receiverId: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
@@ -47,9 +47,9 @@ export class PinInvite {
   })
   status: InviteStatus;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
+  @UpdateDateColumn({ name: 'updated_at', type: 'datetime' })
   updatedAt: Date;
 }

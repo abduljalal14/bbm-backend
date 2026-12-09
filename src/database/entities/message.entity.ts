@@ -33,10 +33,10 @@ export class Message {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'conversation_id', type: 'uuid' })
+  @Column({ name: 'conversation_id', type: 'char', length: 36 })
   conversationId: string;
 
-  @Column({ name: 'sender_id', type: 'uuid' })
+  @Column({ name: 'sender_id', type: 'char', length: 36 })
   senderId: string;
 
   @ManyToOne(() => Conversation, { onDelete: 'CASCADE' })
@@ -60,10 +60,10 @@ export class Message {
   @Column({ name: 'timed_seconds', type: 'int', nullable: true })
   timedSeconds: number | null;
 
-  @Column({ name: 'expires_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'expires_at', type: 'datetime', nullable: true })
   expiresAt: Date | null;
 
-  @Column({ name: 'retracted_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'retracted_at', type: 'datetime', nullable: true })
   retractedAt: Date | null;
 
   @Column({ name: 'voice_duration_sec', type: 'int', nullable: true })
@@ -75,7 +75,7 @@ export class Message {
   @OneToMany(() => MessageReceipt, (r) => r.message, { cascade: true })
   receipts: MessageReceipt[];
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
 
@@ -85,10 +85,10 @@ export class MessageReceipt {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'message_id', type: 'uuid' })
+  @Column({ name: 'message_id', type: 'char', length: 36 })
   messageId: string;
 
-  @Column({ name: 'user_id', type: 'uuid' })
+  @Column({ name: 'user_id', type: 'char', length: 36 })
   userId: string;
 
   @ManyToOne(() => Message, (m) => m.receipts, { onDelete: 'CASCADE' })
@@ -106,9 +106,9 @@ export class MessageReceipt {
   })
   status: MessageReceiptStatus;
 
-  @Column({ name: 'delivered_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'delivered_at', type: 'datetime', nullable: true })
   deliveredAt: Date | null;
 
-  @Column({ name: 'read_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'read_at', type: 'datetime', nullable: true })
   readAt: Date | null;
 }

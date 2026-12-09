@@ -33,11 +33,15 @@ class EnvironmentVariables {
 
   @IsOptional()
   @IsString()
+  DATABASE_URL?: string;
+
+  @IsOptional()
+  @IsString()
   DB_HOST?: string = 'localhost';
 
   @IsOptional()
   @IsInt()
-  DB_PORT?: number = 5432;
+  DB_PORT?: number = 3306;
 
   @IsOptional()
   @IsString()
@@ -49,11 +53,23 @@ class EnvironmentVariables {
 
   @IsOptional()
   @IsString()
+  DB_DATABASE?: string;
+
+  @IsOptional()
+  @IsString()
   DB_NAME?: string = 'bbm_db';
 
   @IsOptional()
   @IsBooleanString()
+  DB_SSL?: string = 'false';
+
+  @IsOptional()
+  @IsBooleanString()
   DB_SYNCHRONIZE?: string = 'true';
+
+  @IsOptional()
+  @IsBooleanString()
+  REDIS_ENABLED?: string = 'false';
 
   @IsOptional()
   @IsString()

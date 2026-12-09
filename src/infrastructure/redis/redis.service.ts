@@ -12,9 +12,9 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly config: ConfigService) {}
 
   onModuleInit() {
-    const enabled = this.config.get<string>('REDIS_ENABLED', 'true') !== 'false';
+    const enabled = this.config.get<string>('REDIS_ENABLED', 'false') === 'true';
     if (!enabled) {
-      this.logger.warn('Redis disabled via REDIS_ENABLED=false; using in-memory fallback.');
+      this.logger.log('Redis disabled (REDIS_ENABLED=false); using built-in in-memory mode.');
       return;
     }
 

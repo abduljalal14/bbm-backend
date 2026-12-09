@@ -15,10 +15,10 @@ export class Contact {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'owner_id', type: 'uuid' })
+  @Column({ name: 'owner_id', type: 'char', length: 36 })
   ownerId: string;
 
-  @Column({ name: 'contact_user_id', type: 'uuid' })
+  @Column({ name: 'contact_user_id', type: 'char', length: 36 })
   contactUserId: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
@@ -35,6 +35,6 @@ export class Contact {
   @Column({ name: 'is_blocked', type: 'boolean', default: false })
   isBlocked: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }

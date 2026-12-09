@@ -23,14 +23,14 @@ export class BbmGroup {
   @Column({ name: 'avatar_color', type: 'varchar', length: 16, default: '#0092cc' })
   avatarColor: string;
 
-  @Column({ name: 'owner_id', type: 'uuid' })
+  @Column({ name: 'owner_id', type: 'char', length: 36 })
   ownerId: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'owner_id' })
   owner: User;
 
-  @Column({ name: 'conversation_id', type: 'uuid' })
+  @Column({ name: 'conversation_id', type: 'char', length: 36 })
   conversationId: string;
 
   @OneToMany(() => GroupListItem, (l) => l.group, { cascade: true })
@@ -39,7 +39,7 @@ export class BbmGroup {
   @OneToMany(() => GroupEvent, (e) => e.group, { cascade: true })
   events: GroupEvent[];
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
 
@@ -48,7 +48,7 @@ export class GroupListItem {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'group_id', type: 'uuid' })
+  @Column({ name: 'group_id', type: 'char', length: 36 })
   groupId: string;
 
   @ManyToOne(() => BbmGroup, (g) => g.lists, { onDelete: 'CASCADE' })
@@ -64,7 +64,7 @@ export class GroupListItem {
   @Column({ type: 'boolean', default: false })
   completed: boolean;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
 
@@ -73,7 +73,7 @@ export class GroupEvent {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'group_id', type: 'uuid' })
+  @Column({ name: 'group_id', type: 'char', length: 36 })
   groupId: string;
 
   @ManyToOne(() => BbmGroup, (g) => g.events, { onDelete: 'CASCADE' })
@@ -89,6 +89,6 @@ export class GroupEvent {
   @Column({ type: 'varchar', length: 160, default: 'TBA' })
   location: string;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }

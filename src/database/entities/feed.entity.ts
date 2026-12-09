@@ -23,7 +23,7 @@ export class FeedPost {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'author_id', type: 'uuid' })
+  @Column({ name: 'author_id', type: 'char', length: 36 })
   authorId: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
@@ -43,7 +43,7 @@ export class FeedPost {
   @OneToMany(() => FeedLike, (l) => l.feedPost, { cascade: true })
   likes: FeedLike[];
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
 
@@ -53,10 +53,10 @@ export class FeedLike {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'feed_post_id', type: 'uuid' })
+  @Column({ name: 'feed_post_id', type: 'char', length: 36 })
   feedPostId: string;
 
-  @Column({ name: 'user_id', type: 'uuid' })
+  @Column({ name: 'user_id', type: 'char', length: 36 })
   userId: string;
 
   @ManyToOne(() => FeedPost, (p) => p.likes, { onDelete: 'CASCADE' })
@@ -67,6 +67,6 @@ export class FeedLike {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'created_at', type: 'datetime' })
   createdAt: Date;
 }
