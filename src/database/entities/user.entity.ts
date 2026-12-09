@@ -18,11 +18,9 @@ export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Index({ unique: true })
   @Column({ name: 'bbm_pin', type: 'varchar', length: 8, unique: true })
   bbmPin: string;
 
-  @Index({ unique: true })
   @Column({ type: 'varchar', length: 190, unique: true })
   email: string;
 

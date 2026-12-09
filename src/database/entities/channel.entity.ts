@@ -15,7 +15,6 @@ export class Channel {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Index({ unique: true })
   @Column({ type: 'varchar', length: 12, unique: true })
   pin: string;
 
