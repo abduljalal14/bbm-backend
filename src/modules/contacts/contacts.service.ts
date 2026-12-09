@@ -2,14 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Contact } from '../../database/entities/contact.entity.js';
-import { RedisService } from '../../infrastructure/redis/redis.service.js';
+
+const ONLINE_THRESHOLD_MS = 35_000;
 
 @Injectable()
 export class ContactsService {
   constructor(
     @InjectRepository(Contact)
     private readonly contactsRepo: Repository<Contact>,
-    private readonly redis: RedisService,
   ) {}
 
   async listContacts(ownerId: string) {
@@ -19,25 +19,27 @@ export class ContactsService {
       order: { createdAt: 'DESC' },
     });
 
-    return Promise.all(
-      rows.map(async (row) => {
-        const online = await this.redis.isUserOnline(row.contactUser.id);
-        return {
-          id: row.contactUser.id,
-          contactRecordId: row.id,
-          bbmPin: row.contactUser.bbmPin,
-          displayName: row.contactUser.displayName,
-          statusMessage: row.contactUser.statusMessage,
-          availability: row.contactUser.availability,
-          listeningTo: row.contactUser.listeningTo,
-          avatarColor: row.contactUser.avatarColor,
-          avatarIndex: row.contactUser.avatarIndex,
-          category: row.category,
-          online,
-          lastSeen: online ? 'Online' : (row.contactUser.lastSeenAt?.toISOString() ?? 'Offline'),
-        };
-      }),
-    );
+    const onlineCutoff = Date.now() - ONLINE_THRESHOLD_MS;
+    return rows.map((row) => {
+      const online = Boolean(
+        row.contactUser.lastSeenAt &&
+          row.contactUser.lastSeenAt.getTime() >= onlineCutoff,
+      );
+      return {
+        id: row.contactUser.id,
+        contactRecordId: row.id,
+        bbmPin: row.contactUser.bbmPin,
+        displayName: row.contactUser.displayName,
+        statusMessage: row.contactUser.statusMessage,
+        availability: row.contactUser.availability,
+        listeningTo: row.contactUser.listeningTo,
+        avatarColor: row.contactUser.avatarColor,
+        avatarIndex: row.contactUser.avatarIndex,
+        category: row.category,
+        online,
+        lastSeen: online ? 'Online' : (row.contactUser.lastSeenAt?.toISOString() ?? 'Offline'),
+      };
+    });
   }
 
   async createMutualContact(userA: string, userB: string): Promise<void> {

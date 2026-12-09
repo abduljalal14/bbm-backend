@@ -30,7 +30,7 @@ async function bootstrap() {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('BBM Backend API')
     .setDescription(
-      'Clean Modular Monolith API (NestJS + TypeORM + PostgreSQL + Redis + Socket.IO) for bbm-client',
+      'Clean Modular Monolith API (NestJS + TypeORM + MySQL + HTTP Sync) for Hostinger Web Hosting & bbm-client',
     )
     .setVersion('1.0.0')
     .addBearerAuth()

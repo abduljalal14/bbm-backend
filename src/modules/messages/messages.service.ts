@@ -16,7 +16,6 @@ import {
 } from '../../database/entities/message.entity.js';
 import { RedisService } from '../../infrastructure/redis/redis.service.js';
 import { ConversationsService } from '../conversations/conversations.service.js';
-import { RealtimeGateway } from '../realtime/realtime.gateway.js';
 import { BroadcastMessageDto, SendMessageDto } from './dto/message.dto.js';
 
 @Injectable()
@@ -30,7 +29,6 @@ export class MessagesService {
     private readonly conversationsRepo: Repository<Conversation>,
     private readonly conversationsService: ConversationsService,
     private readonly redis: RedisService,
-    private readonly realtime: RealtimeGateway,
   ) {}
 
   async listMessages(
@@ -114,7 +112,7 @@ export class MessagesService {
     const saved = await this.messagesRepo.save(message);
     await this.conversationsRepo.update(conversationId, { updatedAt: new Date() });
 
-    const payload = {
+    return {
       id: saved.id,
       conversationId,
       senderId,
@@ -124,16 +122,6 @@ export class MessagesService {
       createdAt: saved.createdAt.toISOString(),
       status: MessageReceiptStatus.SENT,
     };
-
-    const eventName = kind === MessageKind.PING ? 'message:ping' : 'message:new';
-    this.realtime.emitToConversation(conversationId, eventName, payload);
-    this.realtime.emitToUsers(
-      recipients.map((r) => r.userId),
-      eventName,
-      payload,
-    );
-
-    return payload;
   }
 
   async sendPing(conversationId: string, senderId: string) {
@@ -171,13 +159,11 @@ export class MessagesService {
     message.mediaUrl = null;
     await this.messagesRepo.save(message);
 
-    const payload = {
+    return {
       conversationId,
       messageId: message.id,
       retractedAt: message.retractedAt.toISOString(),
     };
-    this.realtime.emitToConversation(conversationId, 'message:retracted', payload);
-    return payload;
   }
 
   async markReceipt(
@@ -213,13 +199,6 @@ export class MessagesService {
     }
     if (pending.length > 0) {
       await this.receiptsRepo.save(pending);
-      this.realtime.emitToConversation(conversationId, 'message:receipt', {
-        conversationId,
-        userId,
-        status,
-        messageIds: pending.map((p) => p.messageId),
-        timestamp: now.toISOString(),
-      });
     }
 
     return { updated: pending.length, status };

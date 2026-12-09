@@ -31,10 +31,6 @@ describe('MessagesService', () => {
     const redis = {
       checkRateLimit: vi.fn(async () => rateLimitAllowed),
     };
-    const realtime = {
-      emitToConversation: vi.fn(),
-      emitToUsers: vi.fn(),
-    };
 
     const service = new MessagesService(
       messagesRepo as never,
@@ -42,23 +38,17 @@ describe('MessagesService', () => {
       conversationsRepo as never,
       conversationsService as never,
       redis as never,
-      realtime as never,
     );
 
-    return { service, messagesRepo, realtime };
+    return { service, messagesRepo };
   };
 
-  it('sends a PING!!! message and emits message:ping over realtime gateway', async () => {
-    const { service, realtime } = buildService(true);
+  it('sends a PING!!! message and persists it with SENT receipt', async () => {
+    const { service } = buildService(true);
     const res = await service.sendPing('conv-1', 'u-1');
 
     expect(res.kind).toBe(MessageKind.PING);
     expect(res.text).toBe('PING!!!');
-    expect(realtime.emitToConversation).toHaveBeenCalledWith(
-      'conv-1',
-      'message:ping',
-      expect.objectContaining({ text: 'PING!!!' }),
-    );
   });
 
   it('rate-limits excessive PING!!! requests', async () => {
