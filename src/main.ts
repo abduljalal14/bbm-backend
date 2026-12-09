@@ -44,4 +44,4 @@ async function bootstrap() {
   logger.log(`Swagger Docs available at http://localhost:${port}/api/docs`);
 }
 
-await bootstrap();
+void bootstrap();
